@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+ENV/
+
+# Variables de entorno secretas
+.env
+
+# Base de datos local (evitar sobreescribir usuarios en producción)
+database/mathgloop.db
+database/*.db-journal
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Tests y cobertura
+.coverage
+htmlcov/
+.pytest_cache/

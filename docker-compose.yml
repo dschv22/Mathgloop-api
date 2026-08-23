@@ -1,0 +1,21 @@
+version: '3.8'
+
+services:
+  mathgloop-api:
+    build: .
+    container_name: mathgloop-api-server
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - HOST=0.0.0.0
+      - JWT_SECRET_KEY=mathgloop_super_secret_jwt_key_2026_production_change_me
+      - DATABASE_PATH=/app/database/mathgloop.db
+    volumes:
+      # Volumen para persistir la base de datos SQLite en el host
+      - mathgloop-db-data:/app/database
+
+volumes:
+  mathgloop-db-data:
+    driver: local

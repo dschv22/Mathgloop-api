@@ -1,0 +1,8 @@
+mathgloop-api/
+│
+├── main.py
+├── requirements.txt
+├── routers/
+├── services/
+├── models/
+└── database/

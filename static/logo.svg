@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="108" height="108">
+  <defs>
+    <linearGradient id="mathgloop-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8" />
+      <stop offset="50%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#6366F1" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+  <rect width="108" height="108" rx="24" fill="#0F172A"/>
+  <path d="M30,24 h48 v8 L56,54 L78,76 v8 H30 v-8 h34 L44,54 L64,32 H30 z" fill="url(#mathgloop-grad)" filter="url(#glow)"/>
+</svg>
