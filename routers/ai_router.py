@@ -5,12 +5,12 @@ from pydantic import BaseModel, Field
 from models.auth_models import UserResponse
 from models.math_models import SolveResponse
 from services.auth_service import get_current_user
-from services.ai_chatgpt_service import ChatGPTService
+from services.ai_gemini_service import GeminiService
 from database.db import save_query_history
 
 router = APIRouter(
     prefix="/api/v1/ai",
-    tags=["Inteligencia Artificial y ChatGPT"]
+    tags=["Inteligencia Artificial y Gemini"]
 )
 
 
@@ -39,16 +39,16 @@ class AIChatRequest(BaseModel):
 
 @router.get(
     "/status",
-    summary="Estado de Conexión de ChatGPT",
-    description="Verifica si el modelo de ChatGPT (OpenAI GPT-4o / GPT-4o-mini) está configurado y listo para resolver problemas."
+    summary="Estado de Conexión de Gemini AI",
+    description="Verifica si el modelo de Google Gemini está configurado y listo para resolver problemas."
 )
 async def ai_status(current_user: UserResponse = Depends(get_current_user)):
-    is_ready = ChatGPTService.is_available()
-    model = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+    is_ready = GeminiService.is_available()
+    model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     return {
-        "chatgpt_enabled": is_ready,
-        "active_model": model if is_ready else "Sin configurar (añade OPENAI_API_KEY en .env)",
-        "provider": "OpenAI ChatGPT",
+        "gemini_enabled": is_ready,
+        "active_model": model if is_ready else "Sin configurar (añade GEMINI_API_KEY en .env)",
+        "provider": "Google Gemini",
         "features": [
             "Comprensión de problemas verbales y aplicados",
             "Resolución de geometría y física matemática",
@@ -61,24 +61,24 @@ async def ai_status(current_user: UserResponse = Depends(get_current_user)):
 @router.post(
     "/solve",
     response_model=SolveResponse,
-    summary="Resolver Problema Verbal o Avanzado con ChatGPT",
-    description="Envía cualquier problema matemático, enunciado verbal o caso de estudio a ChatGPT para obtener la solución explicada paso a paso."
+    summary="Resolver Problema Verbal o Avanzado con Gemini AI",
+    description="Envía cualquier problema matemático, enunciado verbal o caso de estudio a Gemini para obtener la solución explicada paso a paso."
 )
 async def ai_solve(
     payload: AISolveRequest,
     current_user: UserResponse = Depends(get_current_user)
 ):
-    if not ChatGPTService.is_available():
+    if not GeminiService.is_available():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="El servicio de ChatGPT no está configurado en el servidor. Añade la variable OPENAI_API_KEY en tu archivo .env o en el panel de hosting."
+            detail="El servicio de Gemini no está configurado en el servidor. Añade la variable GEMINI_API_KEY en tu archivo .env o en el panel de hosting."
         )
 
-    result = ChatGPTService.solve_with_chatgpt(payload.prompt)
+    result = GeminiService.solve_with_gemini(payload.prompt)
     if not result or not result.success:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="No se pudo procesar la solicitud con ChatGPT. Verifica tu clave de OpenAI o saldo disponible."
+            detail="No se pudo procesar la solicitud con Gemini. Verifica tu clave de API o la conexión con Google."
         )
 
     # Guardar en historial del usuario
@@ -108,16 +108,16 @@ async def ai_chat_tutor(
     payload: AIChatRequest,
     current_user: UserResponse = Depends(get_current_user)
 ):
-    if not ChatGPTService.is_available():
+    if not GeminiService.is_available():
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="El servicio de ChatGPT no está configurado. Añade OPENAI_API_KEY en tu archivo .env."
+            detail="El servicio de Gemini no está configurado. Añade GEMINI_API_KEY en tu archivo .env."
         )
 
     msgs = [{"role": m.role, "content": m.content} for m in payload.messages]
-    reply = ChatGPTService.chat_tutor(msgs)
+    reply = GeminiService.chat_tutor(msgs)
 
     return {
         "reply": reply,
-        "model": os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+        "model": os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
     }

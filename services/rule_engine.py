@@ -18,15 +18,15 @@ from services.eval_solver import EvalSolver
 from services.base_solver import BaseSolver
 from services.repair_engine import ExpressionAutoCompleter
 from services.learning_engine import SelfLearningEngine
-from services.ai_chatgpt_service import ChatGPTService
+from services.ai_gemini_service import GeminiService
 from database.db import save_or_update_learned_pattern
 
 
 class RuleEngine:
     """
-    Motor Central de Reglas Inteligentes, Auto-Aprendizaje y ChatGPT AI.
-    Aplica auto-reparación sintáctica, despacho por reglas estándar,
-    comprensión profunda con ChatGPT y auto-aprendizaje continuo.
+    Motor Central de Reglas Inteligentes, Auto-Aprendizaje y Gemini AI.
+    Evalúa expresiones entrantes, decide qué solver utilizar y orquesta la 
+    comprensión profunda con Gemini y auto-aprendizaje continuo.
     """
 
     def __init__(self):
@@ -45,11 +45,11 @@ class RuleEngine:
         """
         raw_query = str(query_str).strip()
 
-        # 0. Si es un problema verbal complejo y ChatGPT está activo, resolver directamente con IA
-        word_problem_triggers = ["un auto", "un objeto", "halla el", "halla la", "calcula el", "calcula la", "encuentra el", "encuentra la", "determina el", "determina la", "si un", "si una", "área bajo", "maximizar", "minimizar"]
+        # 0. Si es un problema verbal complejo y Gemini está activo, resolver directamente con IA
+        word_problem_triggers = ["calcula", "encuentra", "si", "cuando", "un", "una", "el", "la", "determina", "costo", "ingreso", "utilidad", "velocidad", "área"]
         query_lower = raw_query.lower()
-        if any(trig in query_lower for trig in word_problem_triggers) and ChatGPTService.is_available():
-            ai_res = ChatGPTService.solve_with_chatgpt(raw_query)
+        if any(trig in query_lower for trig in word_problem_triggers) and GeminiService.is_available():
+            ai_res = GeminiService.solve_with_gemini(raw_query)
             if ai_res and ai_res.success:
                 self._record_learning(ai_res)
                 return ai_res
@@ -234,9 +234,9 @@ class RuleEngine:
             self._record_learning(fallback_res)
             return fallback_res
 
-        # Si el motor local no pudo y ChatGPT está configurado, usar ChatGPT AI
-        if ChatGPTService.is_available():
-            ai_res = ChatGPTService.solve_with_chatgpt(request.expression)
+        # Si el motor local no pudo y Gemini está configurado, usar Gemini AI
+        if GeminiService.is_available():
+            ai_res = GeminiService.solve_with_gemini(request.expression)
             if ai_res and ai_res.success:
                 self._record_learning(ai_res)
                 return ai_res

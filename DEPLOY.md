@@ -39,8 +39,8 @@ Gracias al archivo [`render.yaml`](file:///c:/Users/DSCH-V/Desktop/Mathgloop-api
    - **Start Command**: `uvicorn main:app --host 0.0.0.0 --port $PORT`
 6. En **Environment Variables**, añade:
    - `JWT_SECRET_KEY` = `una_clave_secreta_larga_y_segura`
-   - `OPENAI_API_KEY` = `tu_clave_de_openai` *(Opcional para activar ChatGPT)*
-   - `OPENAI_MODEL` = `gpt-4o-mini` *(Opcional)*
+   - `GEMINI_API_KEY` = `tu_clave_de_gemini` *(Opcional para activar IA Avanzada)*
+   - `GEMINI_MODEL` = `gemini-2.5-flash` *(Opcional)*
 7. Haz clic en **"Create Web Service"**.
 8. ¡Listo! Render te dará una URL pública tipo: `https://mathgloop-api.onrender.com`.
 

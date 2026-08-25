@@ -131,6 +131,8 @@ class BaseSolver(ABC):
             raise ValueError("La expresión no puede estar vacía.")
 
         text = str(expr_str).strip()
+        # Tomar solo la primera línea en caso de que hayan pegado mensajes de error multilínea
+        text = text.split('\n')[0].strip()
         # Limpiar punto y coma final
         text = text.rstrip(";").rstrip(",").strip()
 

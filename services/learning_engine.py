@@ -61,14 +61,26 @@ class SelfLearningEngine:
         var_sym = sp.Symbol(variable_str or "x")
 
         # 2. Parseo simbólico robusto
-        parsed_expr, parse_err = BaseSolver.parse_expression(repaired_expr_str)
+        try:
+            from services.algebra.simplify_solver import SimplifySolver
+            solver_inst = SimplifySolver()
+            parsed_expr = solver_inst.parse_expression(repaired_expr_str)
+            parse_err = None
+        except Exception as e:
+            parsed_expr = None
+            parse_err = str(e)
         if parse_err:
             return SolveResponse(
                 success=False,
                 error=f"No se pudo interpretar la expresión tras auto-reparación: {parse_err}",
                 category=category,
                 operation=operation,
-                input_expression=expression_str
+                input_expression=expression_str,
+                input_latex=expression_str,
+                result="Error de sintaxis",
+                result_latex="",
+                steps=[],
+                variable=variable_str
             )
 
         # 3. Extraer firma estructural para el aprendizaje
@@ -183,5 +195,9 @@ class SelfLearningEngine:
                 error=f"Error en resolución autónoma: {str(e)}",
                 category=category,
                 operation=operation,
-                input_expression=expression_str
+                input_expression=expression_str,
+                input_latex=expression_str,
+                result="Error",
+                result_latex="",
+                steps=[]
             )
