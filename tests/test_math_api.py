@@ -235,13 +235,13 @@ def test_learning_endpoints():
 
 
 def test_ai_endpoints():
-    print("\n=== Testing AI & ChatGPT Endpoints (/api/v1/ai) ===")
+    print("\n=== Testing AI & Gemini Endpoints (/api/v1/ai) ===")
     # 1. Status del servicio ChatGPT
     res_status = client.get("/api/v1/ai/status", headers=AUTH_HEADERS)
     assert res_status.status_code == 200
     data = res_status.json()
-    assert "chatgpt_enabled" in data
-    print(f" [OK] AI ChatGPT Status: enabled={data['chatgpt_enabled']} | provider={data['provider']}")
+    assert "gemini_enabled" in data
+    print(f" [OK] AI Gemini Status: enabled={data['gemini_enabled']} | provider={data['provider']}")
 
 
 if __name__ == "__main__":
@@ -259,5 +259,5 @@ if __name__ == "__main__":
     test_learning_endpoints()
     test_ai_endpoints()
     print("\n==============================================================")
-    print(" >>> ALL TESTS (AUTH, MATH, AI CHATGPT, HISTORY) PASSED! <<<")
+    print(" >>> ALL TESTS (AUTH, MATH, AI GEMINI, HISTORY) PASSED! <<<")
     print("==============================================================")

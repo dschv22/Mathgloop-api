@@ -14,6 +14,7 @@ ENV/
 # Variables de entorno secretas
 .env
 
+
 # Base de datos local (evitar sobreescribir usuarios en producción)
 database/mathgloop.db
 database/*.db-journal

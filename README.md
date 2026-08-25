@@ -121,7 +121,9 @@ Entiende formatos libres como:
 ### 1. Clonar y activar el entorno virtual
 En Windows (PowerShell):
 ```powershell
+
 .venv\Scripts\Activate.ps1
+
 ```
 
 ### 2. Iniciar el servidor
@@ -194,4 +196,9 @@ curl -X GET "http://127.0.0.1:8000/api/v1/history/stats" \
 Para validar todos los módulos (Auth, DB, Cálculo, Álgebra, Clasificador e Historial):
 ```powershell
 python tests/test_math_api.py
+```
+
+Requerimientos:
+```powershell
+pip install -r requirements.txt
 ```

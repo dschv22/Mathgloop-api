@@ -25,8 +25,8 @@ init_db()
 STATIC_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "static"))
 
 app = FastAPI(
-    title="MathGloop API - Motor Inteligente de Resolución Matemática y ChatGPT",
-    description="API REST modular y autónoma para la resolución paso a paso de problemas de Cálculo y Álgebra con integración de ChatGPT (GPT-4o), auto-aprendizaje, auto-reparación de sintaxis, autenticación JWT e historial.",
+    title="MathGloop API - Motor Inteligente de Resolución Matemática y Gemini AI",
+    description="API REST modular y autónoma para la resolución paso a paso de problemas de Cálculo y Álgebra con integración de Gemini (gemini-2.5-flash), auto-aprendizaje, auto-reparación de sintaxis, autenticación JWT e historial.",
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",

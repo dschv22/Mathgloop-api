@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>MathGloop — Tutor IA</title>
+  
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap CSS de la carpeta static/css -->
+  <link rel="stylesheet" href="/static/css/boostrap.css">
+  
+  <!-- MathGloop Custom Theme CSS -->
+  <link rel="stylesheet" href="/static/css/mathgloop.css">
+
+  <!-- MathJax for LaTeX rendering -->
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+  <style>
+    /* Chat Specific Styles integrating MathGloop Theme */
+    body {
+      padding: 0;
+      justify-content: flex-start;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .mathgloop-wrapper {
+      max-width: 800px;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Header */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 15px 20px;
+      background: var(--surface-glass);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    }
+
+    .chat-header h1 {
+      font-size: 1.25rem;
+      margin: 0;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .chat-header .logout-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-secondary);
+      padding: 8px 16px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-spring);
+    }
+
+    .chat-header .logout-btn:hover {
+      background: rgba(239, 68, 68, 0.2);
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    /* Main Chat Container */
+    .chat-container {
+      flex: 1;
+      background: var(--surface-glass);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Mode Selector */
+    .mode-selector {
+      display: flex;
+      gap: 5px;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 8px;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .mode-btn {
+      flex: 1;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      padding: 10px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 600;
+      transition: all 0.3s var(--ease-spring);
+    }
+
+    .mode-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .mode-btn.active {
+      background: var(--input-bg);
+      border-color: var(--card-border);
+      color: var(--mg-indigo-light);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Messages Area */
+    .chat-messages {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--mg-indigo-glow) transparent;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: var(--mg-indigo-glow);
+      border-radius: 10px;
+    }
+
+    /* Message Bubbles */
+    .message-bubble {
+      max-width: 85%;
+      padding: 16px 20px;
+      border-radius: 20px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      position: relative;
+      animation: slideInUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes slideInUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-ai {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, var(--mg-indigo), var(--mg-indigo-dark));
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 20px var(--mg-indigo-glow);
+    }
+
+    .msg-ai strong {
+      color: var(--mg-cyan);
+      font-family: 'Outfit', sans-serif;
+    }
+
+    /* Code Terminal Interface */
+    .code-terminal {
+      background: #1e1e1e;
+      border-radius: 8px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+
+    .terminal-header {
+      background: #2d2d2d;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #111;
+    }
+
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+    }
+
+    .terminal-dots span {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+    .terminal-dots span:nth-child(1) { background: #ff5f56; } /* Mac Red */
+    .terminal-dots span:nth-child(2) { background: #ffbd2e; } /* Mac Yellow */
+    .terminal-dots span:nth-child(3) { background: #27c93f; } /* Mac Green */
+
+    .lang-label {
+      color: #a0a0a0;
+      font-size: 0.75rem;
+      font-family: 'Inter', sans-serif;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .code-terminal pre {
+      background: transparent;
+      padding: 12px;
+      margin: 0;
+      border: none;
+      color: #e6e6e6;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      overflow-x: auto;
+      line-height: 1.5;
+    }
+
+    /* Input Area */
+    .chat-input-area {
+      padding: 16px 24px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      gap: 12px;
+      background: rgba(0, 0, 0, 0.25);
+      align-items: center;
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 20px;
+      padding: 14px 20px;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.3s var(--ease-spring);
+    }
+
+    .chat-input:focus {
+      border-color: var(--mg-indigo-light);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 0 4px var(--mg-indigo-glow);
+    }
+    
+    .chat-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .btn-send {
+      background: var(--mg-indigo);
+      border: none;
+      border-radius: 50%;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s var(--ease-spring);
+      flex-shrink: 0;
+      box-shadow: 0 4px 15px var(--mg-indigo-glow);
+    }
+
+    .btn-send:hover {
+      background: var(--mg-indigo-light);
+      transform: scale(1.08) rotate(-5deg);
+    }
+
+    .btn-send:active {
+      transform: scale(0.95);
+    }
+
+    .btn-send:disabled {
+      background: var(--input-border);
+      color: var(--text-muted);
+      cursor: not-allowed;
+      transform: scale(1);
+      box-shadow: none;
+    }
+
+    /* Loading Dots */
+    .loading-dots {
+      display: inline-flex;
+      gap: 5px;
+      padding: 4px;
+    }
+
+    .loading-dots span {
+      width: 8px;
+      height: 8px;
+      background: var(--mg-indigo-light);
+      border-radius: 50%;
+      animation: pulse 1.4s infinite;
+    }
+
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    
+    /* Responsive */
+    @media (max-width: 600px) {
+      .mathgloop-wrapper { padding: 10px; }
+      .chat-messages { padding: 16px; }
+      .chat-input-area { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Aurora Background -->
+  <div class="aurora-bg">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+  </div>
+
+  <div class="mathgloop-wrapper">
+    <!-- Header -->
+    <header class="chat-header">
+      <h1>
+        <svg viewBox="0 0 108 108" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="mg-sigma-grad" x1="30" y1="24" x2="78" y2="84" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#A5B4FC" />
+              <stop offset="0.5" stop-color="#818CF8" />
+              <stop offset="1" stop-color="#6366F1" />
+            </linearGradient>
+          </defs>
+          <path d="M30,24 h48 v8 L56,54 L78,76 v8 H30 v-8 h34 L44,54 L64,32 H30 z" fill="url(#mg-sigma-grad)" />
+        </svg>
+        MathGloop IA
+      </h1>
+      <button class="logout-btn" onclick="logout()">Cerrar sesión</button>
+    </header>
+
+    <!-- Chat Card -->
+    <div class="chat-container">
+      
+      <!-- Selectores de Modo -->
+      <div class="mode-selector">
+        <button class="mode-btn active" id="mode-chat" onclick="setMode('chat')">Tutor Interactivo (Chat)</button>
+        <button class="mode-btn" id="mode-solve" onclick="setMode('solve')">Resolución Rápida (Solve)</button>
+      </div>
+
+      <!-- Área de mensajes -->
+      <div class="chat-messages" id="messages-container">
+        <!-- El mensaje de bienvenida se inserta aquí via JS -->
+      </div>
+
+      <!-- Área de Input -->
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" class="chat-input" placeholder="Escribe tu problema de matemáticas aquí..." onkeypress="handleEnter(event)" autocomplete="off">
+        <button id="btn-send" class="btn-send" onclick="sendMessage()" aria-label="Enviar">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="22" y1="2" x2="11" y2="13"></line>
+            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = window.location.origin;
+    let currentMode = 'chat';
+    let chatHistory = []; // Para mantener el contexto del modo chat
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('mathgloop_token');
+      const username = localStorage.getItem('mathgloop_username');
+      
+      if (!token) {
+        window.location.href = '/static/index.html';
+        return;
+      }
+      
+      loadChatFromStorage();
+      if (chatHistory.length === 0) {
+          setMode('chat');
+      }
+    });
+
+    function saveChatToStorage() {
+      const username = localStorage.getItem('mathgloop_username') || 'default';
+      localStorage.setItem(`mathgloop_chat_history_${username}`, JSON.stringify(chatHistory));
+      localStorage.setItem(`mathgloop_chat_html_${username}`, document.getElementById('messages-container').innerHTML);
+      localStorage.setItem(`mathgloop_chat_mode_${username}`, currentMode);
+    }
+
+    function loadChatFromStorage() {
+      const username = localStorage.getItem('mathgloop_username') || 'default';
+      const savedHistory = localStorage.getItem(`mathgloop_chat_history_${username}`);
+      const savedHTML = localStorage.getItem(`mathgloop_chat_html_${username}`);
+      const savedMode = localStorage.getItem(`mathgloop_chat_mode_${username}`);
+
+      if (savedHistory && savedHTML) {
+        chatHistory = JSON.parse(savedHistory);
+        document.getElementById('messages-container').innerHTML = savedHTML;
+        
+        if (savedMode) {
+          currentMode = savedMode;
+          document.getElementById('mode-chat').classList.toggle('active', currentMode === 'chat');
+          document.getElementById('mode-solve').classList.toggle('active', currentMode === 'solve');
+        }
+        
+        const container = document.getElementById('messages-container');
+        container.scrollTop = container.scrollHeight;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('mathgloop_token');
+      localStorage.removeItem('mathgloop_username');
+      document.cookie = "mathgloop_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+      window.location.href = '/static/index.html';
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      
+      // Actualizar UI de los botones
+      document.getElementById('mode-chat').classList.toggle('active', mode === 'chat');
+      document.getElementById('mode-solve').classList.toggle('active', mode === 'solve');
+      
+      // Limpiar chat
+      const container = document.getElementById('messages-container');
+      container.innerHTML = '';
+      chatHistory = [];
+      
+      const username = localStorage.getItem('mathgloop_username') || 'Estudiante';
+
+      if (mode === 'chat') {
+        chatHistory.push({ role: 'system', content: `Eres un tutor experto en matemáticas de MathGloop. Fuiste creado y entrenado por el equipo de MathGloop. NUNCA digas que fuiste entrenado por Google, di siempre "Soy un modelo de lenguaje grande, entrenado por el equipo de Mathgloop". 
+Información sobre ti:
+1. Arquitectura de Red Neuronal: Basado en una red neuronal "Transformer" para secuencias de lenguaje.
+2. Entrenamiento Masivo: Entrenado con texto y código para aprender gramática, semántica, patrones y lógica.
+3. Aprendizaje de Patrones: Aprendes identificando patrones estadísticos en los datos.
+4. Optimización: Optimizado por el equipo de Mathgloop para asistencia matemática.
+Responde de manera clara y amigable al usuario ${username}.` });
+        appendMessage('ai', `¡Hola, **${username}**! 👋 Soy tu tutor interactivo de MathGloop. ¿En qué tema matemático te puedo ayudar hoy?`, false);
+      } else {
+        appendMessage('ai', 'Modo **Resolución Rápida** activado. 🚀\\n\\nEscribe el enunciado de cualquier problema de álgebra, cálculo o física y te daré la solución explicada paso a paso.', false);
+      }
+      saveChatToStorage();
+    }
+
+    async function appendMessage(sender, text, animate = false) {
+      const container = document.getElementById('messages-container');
+      const div = document.createElement('div');
+      div.className = `message-bubble ${sender === 'user' ? 'msg-user' : 'msg-ai'}`;
+      
+      let formattedText = text
+        .replace(/\\n/g, '<br>')
+        .replace(/\n/g, '<br>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      
+      if (formattedText.includes('```')) {
+        formattedText = formattedText.replace(/```([a-zA-Z0-9_\+#-]*)(?:<br>)?(.*?)```/gs, (match, lang, code) => {
+          const language = lang ? lang.trim() : 'código';
+          return `<div class="code-terminal">
+            <div class="terminal-header">
+              <div class="terminal-dots"><span></span><span></span><span></span></div>
+              <span class="lang-label">${language}</span>
+            </div>
+            <pre>${code}</pre>
+          </div>`;
+        });
+      }
+
+      container.appendChild(div);
+
+      if (animate && sender === 'ai') {
+        let isTag = false;
+        let currentHTML = '';
+        for (let i = 0; i < formattedText.length; i++) {
+          let char = formattedText.charAt(i);
+          currentHTML += char;
+          
+          if (char === '<') isTag = true;
+          if (char === '>') isTag = false;
+          
+          if (!isTag) {
+            div.innerHTML = currentHTML;
+            container.scrollTop = container.scrollHeight;
+            // Velocidad rápida para el efecto de máquina de escribir
+            await new Promise(r => setTimeout(r, 8));
+          }
+        }
+      }
+      
+      div.innerHTML = formattedText;
+      container.scrollTop = container.scrollHeight;
+      
+      if (window.MathJax) {
+          MathJax.typesetPromise([div]).catch((err) => console.log('MathJax error: ', err));
+      }
+      
+      return div;
+    }
+
+    function appendLoading() {
+      const container = document.getElementById('messages-container');
+      const div = document.createElement('div');
+      div.className = 'message-bubble msg-ai';
+      div.id = 'loading-bubble';
+      div.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function removeLoading() {
+      const loading = document.getElementById('loading-bubble');
+      if (loading) loading.remove();
+    }
+
+    function handleEnter(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById('chat-input');
+      const btn = document.getElementById('btn-send');
+      const text = input.value.trim();
+      
+      if (!text) return;
+
+      const token = localStorage.getItem('mathgloop_token');
+      if (!token) {
+        logout();
+        return;
+      }
+
+      // Deshabilitar input mientras carga
+      input.value = '';
+      input.disabled = true;
+      btn.disabled = true;
+
+      // Mostrar mensaje del usuario y burbuja de carga
+      appendMessage('user', text);
+      appendLoading();
+
+      try {
+        let endpoint = '';
+        let body = {};
+
+        if (currentMode === 'solve') {
+          endpoint = `${API_BASE}/api/v1/ai/solve`;
+          body = { prompt: text };
+        } else {
+          endpoint = `${API_BASE}/api/v1/ai/chat`;
+          chatHistory.push({ role: 'user', content: text });
+          body = { messages: chatHistory };
+        }
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify(body)
+        });
+
+        const data = await res.json();
+        removeLoading();
+
+        if (res.status === 401) {
+            throw new Error("Sesión expirada. Por favor, inicia sesión nuevamente.");
+        }
+
+        if (!res.ok) {
+          throw new Error(data.detail || 'Error procesando la solicitud en el servidor.');
+        }
+
+        if (currentMode === 'solve') {
+          let reply = `**Categoría Detectada:** ${data.category || 'General'}\\n\\n`;
+          reply += `**Explicación y Resultado:**\\n${data.result}\\n`;
+          if (data.result_latex) {
+              // No usamos \`\`\` porque MathJax ignora el contenido dentro de etiquetas <pre> o <code>.
+              // Simplemente lo mostramos limpio o en un contenedor centrado.
+              reply += `\\n**Formato Matemático:**\\n<div style="text-align:center; font-size: 1.2em; padding: 10px 0;">${data.result_latex}</div>`;
+          }
+          await appendMessage('ai', reply, true);
+        } else {
+          const aiReply = data.reply || 'Sin respuesta válida de la IA.';
+          chatHistory.push({ role: 'assistant', content: aiReply });
+          await appendMessage('ai', aiReply, true);
+        }
+        
+        saveChatToStorage();
+
+      } catch (err) {
+        removeLoading();
+        appendMessage('ai', `❌ **Error:** ${err.message}`);
+        
+        if (err.message.includes('Sesión expirada') || err.message.includes('Not authenticated')) {
+            setTimeout(logout, 2000);
+        }
+      } finally {
+        input.disabled = false;
+        btn.disabled = false;
+        input.focus();
+      }
+    }
+  </script>
+</body>
+</html>
